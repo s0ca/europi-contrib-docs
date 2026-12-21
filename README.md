@@ -60,7 +60,8 @@ bash scripts/test-update.sh    # isolated fixtures, no network
 scripts/update.sh --dry-run   # compare against the local submodule only
 ```
 
-The preview prepares guides, images and Python pages in a temporary directory.
+The preview prepares guides, images, Python pages and Overview in a temporary directory.
+It shows sidebar changes and a diff of the packaged scripts list.
 It reports additions, changes and local-only files. It cannot predict remote
 changes that have not been fetched yet. To preview the latest upstream version,
 update only the submodule with `git submodule update --remote --merge -- upstream`
@@ -70,8 +71,16 @@ When ready, save any local work first. Running `scripts/update.sh` updates the
 submodule again and overwrites matching generated files. Review `git status`
 and `git diff`, then run `npm run build` before committing.
 
-- Overview (`home.md`) and About (`about.md`) are maintained by hand, including
-  the packaged scripts list. Review sidebar entries in `astro.config.mjs` too.
+- Edit About freely. In Overview (`home.md`), keep custom content outside
+  `<!-- BEGIN AUTO-GENERATED SCRIPTS -->` and `<!-- END AUTO-GENERATED SCRIPTS -->`.
+  Only the block between these markers is generated from the packaged scripts
+  section of the upstream README. Keep each marker once, on its own line.
+  Missing or ambiguous markers, invalid entries and missing page targets stop
+  generation before the site is updated.
+- At build time, `scripts/sidebar.mjs` reads top-level Markdown guide titles and
+  filenames in `code/`. It sorts each group alphabetically and keeps local-only
+  pages visible. Start here stays in `astro.config.mjs`. A script absent from
+  the README (such as `menu.py`) can appear in the sidebar without an Overview entry.
 - Upstream README, root index, reserved pages, code directories and Markdown
   under `*-docs/` are excluded. Images in those asset folders are included.
 - Only top-level Python scripts generate pages under `code/`. Files removed

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.37.1",
-    "astro": "^5.16.6"
+    "astro": "^5.16.6",
+    "js-yaml": "^4.1.1"
   }
 }

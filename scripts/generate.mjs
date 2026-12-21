@@ -1,3 +1,5 @@
+import { sidebar } from './sidebar.mjs';
+import { overview } from './overview.mjs';
 import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -55,4 +57,24 @@ for (const path of output) {
 }
 for (const path of local) {
   if (!['home.md', 'about.md'].includes(path)) console.log('KEEP local only', path);
+}
+
+const current = sidebar(docs);
+const proposed = sidebar(docs, stage);
+for (const [index, group] of proposed.entries()) {
+  const before = new Map(current[index].items.map(item => [item.link, item.label]));
+  console.log(`Sidebar: ${group.label} (${group.items.length})`);
+  for (const { link, label } of group.items) {
+    if (!before.has(link)) console.log('ADD sidebar', label, link);
+    else if (before.get(link) !== label) console.log('UPDATE sidebar', before.get(link), '->', label, link);
+  }
+}
+
+const home = readFileSync(join(docs, 'home.md'), 'utf8');
+const readme = readFileSync(join(source, 'README.md'), 'utf8');
+const result = overview(home, readme, output);
+console.log(`Overview: ${result.count} scripts. Custom content and About preserved.`);
+if (result.text !== home) {
+  console.log('UPDATE home.md (script list only)');
+  writeFileSync(join(stage, 'home.md'), result.text);
 }

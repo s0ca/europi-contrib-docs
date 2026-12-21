@@ -22,6 +22,8 @@ Please keep contributing to the official EuroPi repo as usual:
 
 ---
 
+<!-- BEGIN AUTO-GENERATED SCRIPTS -->
+
 # List of packaged scripts
 
 ### Arpeggiator \[ [documentation](arp) | [script](code/arp) \]
@@ -68,7 +70,7 @@ Pixels bounce around on the display and trigger gates when hitting the edges.
 <i>Author: [Jorin](https://github.com/jorins)</i>
 <br><i>Labels: gates, random, simulation, triggers</i>
 
-### Clock Modifier \[ [documentation](clock_mod) | [script](clock_mod) \]
+### Clock Modifier \[ [documentation](clock_mod) | [script](code/clock_mod) \]
 
 A clock multiplier or divider. Each channel has an independently-controllable modifier, multiplying or dividing an external clock signal on `din`.
 
@@ -84,7 +86,7 @@ Using the threshold knob and analogue input, users can determine whether a 1 or 
 <i>Author: [awonak](https://github.com/awonak)</i>
 <br><i>Labels: Clock, Random, CV Generation</i>
 
-### Consequencer \[ [documentation](consequencer) | [script](consequencer) \]
+### Consequencer \[ [documentation](consequencer) | [script](code/consequencer) \]
 
 A gate and CV sequencer inspired by Mutable Instruments Grids and the Music Thing Modular Turing Machine
 
@@ -93,7 +95,7 @@ Users can morph between patterns and CV sequences during operation, with 3 gate 
 <i>Author: [gamecat69](https://github.com/gamecat69)</i>
 <br><i>Labels: sequencer, gates, triggers, drums, randomness</i>
 
-### Conway \[ [documentation](conway) | [script](conway) \]
+### Conway \[ [documentation](conway) | [script](code/conway) \]
 
 A semi-random LFO that uses [John Conway's Game Of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) to produce CV and gate signals.
 
@@ -110,7 +112,7 @@ Recording of CV can be primed so that you can record a movement without missing 
 <i>Author: [anselln](https://github.com/anselln)</i>
 <br><i>Labels: sequencer, CV, performance</i>
 
-### Daily Random \[ [documentation](daily_random) | [script](daily_random) \]
+### Daily Random \[ [documentation](daily_random) | [script](code/daily_random) \]
 
 A pseudo-random gate and CV sequencer that uses a realtime clock to generate patterns.
 
@@ -126,7 +128,7 @@ A loopable random gate sequencer based on a binary tree.  Inspired by the Robaux
 <i>Author: [chrisib](https://github.com/chrisib)</i>
 <br><i>Labels: sequencer, gates, triggers, randomness</i>
 
-### DFAM Controller \[ [documentation](dfam) | [script](dfam) \]
+### DFAM Controller \[ [documentation](dfam) | [script](code/dfam) \]
 
 A trigger sequencer designed to interact with the [Moog DFAM](https://www.moogmusic.com/products/dfam-drummer-another-mother).
 Allows DFAM to play sequences of different lengths and adds a reset button & patch point.
@@ -232,14 +234,14 @@ Inspired by [Expert Sleepers' Otterley](https://expert-sleepers.co.uk/otterley.h
 <i>Author: [chrisib](https://github.com/chrisib)</i>
 <br><i>Labels: lfo</i>
 
-### Master Clock \[ [documentation](master_clock) | [script](master_clock) \]
+### Master Clock \[ [documentation](master_clock) | [script](code/master_clock) \]
 
 A master clock and clock divider.
 
 <i>Author: [gamecat69](https://github.com/gamecat69)</i>
 <br><i>Labels: clock, gates, triggers</i>
 
-### Morse \[ [documentation](morse) | [script](morse) \]
+### Morse \[ [documentation](morse) | [script](code/morse) \]
 
 A gate sequencer that uses Morse code to generate the on/off pattern.
 
@@ -473,3 +475,5 @@ A simple example showing how to use configuration points and the settings menu t
 <br><i>Labels: example</i>
 
 </details>
+
+<!-- END AUTO-GENERATED SCRIPTS -->

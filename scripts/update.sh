@@ -43,8 +43,16 @@ rsync -r "${imports[@]}" --include='*/' --include='*.png' --include='*.jpg' \
   --include='*.jpeg' --include='*.svg' --exclude='*' "$source_dir/" "$stage/"
 
 node scripts/generate.mjs "$source_dir" "$stage" "$docs"
-if ! "$dry_run"; then
+if "$dry_run"; then
+  if [[ -f "$stage/home.md" ]]; then
+    diff -u "$docs/home.md" "$stage/home.md" || [[ $? == 1 ]]
+  fi
+else
   # Only publish the prepared files. code/ now contains our own generated pages.
   rsync -rc "${reserved[@]}" "$stage/" "$docs/"
+  # home.md is always excluded from rsync. Only publish the validated Overview.
+  if [[ -f "$stage/home.md" ]]; then
+    mv "$stage/home.md" "$docs/home.md"
+  fi
   git status --short
 fi
