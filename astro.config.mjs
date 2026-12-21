@@ -1,9 +1,14 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
+import { docsLinks, waveformImages } from './scripts/docs-links.mjs';
+
+const base = '/europi-contrib-docs';
+
 export default defineConfig({
   site: 'https://s0ca.github.io',
-  base: '/europi-contrib-docs',
+  base,
+  markdown: { remarkPlugins: [waveformImages], rehypePlugins: [[docsLinks, { base }]] },
   integrations: [
     starlight({
       title: 'EuroPi Contrib Docs',
@@ -201,6 +206,10 @@ export default defineConfig({
                   {
                         "label": "Sequential Switch",
                         "link": "/sequential_switch/"
+                  },
+                  {
+                        "label": "Set Timer",
+                        "link": "/set_timer/"
                   },
                   {
                         "label": "Sigma",
@@ -415,6 +424,10 @@ export default defineConfig({
                   {
                         "label": "sequential_switch",
                         "link": "/code/sequential_switch/"
+                  },
+                  {
+                        "label": "set_timer",
+                        "link": "/code/set_timer/"
                   },
                   {
                         "label": "settings_menu_example",
