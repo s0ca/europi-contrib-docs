@@ -59,7 +59,7 @@ grep -Fq '[script](code/demo)' preview
 # Invalid input must fail before any generated page is published.
 expect_failure() {
   cp -R "$docs" snapshot
-  if bash scripts/update.sh > log 2>&1; then echo 'Expected failure'; exit 1; fi
+  if bash scripts/update.sh --local > log 2>&1; then echo 'Expected failure'; exit 1; fi
   diff -r snapshot "$docs"
   mv snapshot "$tmp/failed-$1"
 }
@@ -79,7 +79,7 @@ expect_failure empty
 echo '### Broken entry' >> "$src/README.md"
 expect_failure malformed
 mv readme "$src/README.md"
-bash scripts/update.sh
+bash scripts/update.sh --local
 sed '/<!-- BEGIN AUTO-GENERATED SCRIPTS -->/,$d' before/home.md > prefix
 sed '/<!-- BEGIN AUTO-GENERATED SCRIPTS -->/,$d' "$docs/home.md" > actual
 cmp prefix actual
@@ -96,4 +96,6 @@ grep -q '^```python$' "$docs/demo.md"
 grep -q '^print(1)$' "$docs/code/demo.md"
 bash scripts/update.sh --dry-run > preview
 if grep -E '^(ADD|UPDATE) ' preview; then exit 1; fi
+test ! -e git.log
+if bash scripts/update.sh --local --dry-run 2>/dev/null; then exit 1; fi
 echo 'Update tests passed.'

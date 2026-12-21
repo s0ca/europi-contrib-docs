@@ -1,0 +1,97 @@
+name: Check EuroPi documentation
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: europi-upstream
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      revision: ${{ steps.detect.outputs.revision }}
+      relevant: ${{ steps.report.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Compare contrib trees and pin one revision
+        id: detect
+        run: |
+          before=$(git rev-parse HEAD:upstream)
+          git -C upstream fetch --no-tags --depth=1 origin refs/heads/main
+          after=$(git -C upstream rev-parse FETCH_HEAD)
+          if [[ $(git -C upstream rev-parse "$before:software/contrib") == "$(git -C upstream rev-parse "$after:software/contrib")" ]]; then
+            echo "No contrib changes." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -C upstream checkout --detach "$after"
+          echo "revision=$after" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v6
+        if: steps.detect.outputs.revision
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Test, preview and generate from the pinned checkout
+        if: steps.detect.outputs.revision
+        run: |
+          npm ci
+          bash scripts/test-update.sh
+          bash scripts/test-automation.sh
+          EUROPI_PREVIEW="$RUNNER_TEMP/preview.json" bash scripts/update.sh --dry-run > "$RUNNER_TEMP/preview"
+          bash scripts/update.sh --local
+          bash scripts/update.sh --dry-run > "$RUNNER_TEMP/recheck"
+          if grep -E '^(ADD|UPDATE) ' "$RUNNER_TEMP/recheck"; then
+            echo "Generation was not idempotent"
+            exit 1
+          fi
+          npm run build
+          node scripts/check-links.mjs
+      - name: Verify the complete diff and prepare the report
+        id: report
+        if: steps.detect.outputs.revision
+        env:
+          REVISION: ${{ steps.detect.outputs.revision }}
+        run: |
+          mkdir "$RUNNER_TEMP/candidate"
+          git add -A
+          node scripts/update-report.mjs "$REVISION" "$RUNNER_TEMP/preview.json" > "$RUNNER_TEMP/candidate/report.md"
+          cat "$RUNNER_TEMP/candidate/report.md" >> "$GITHUB_STEP_SUMMARY"
+          git diff --cached --binary --full-index --submodule=short > "$RUNNER_TEMP/candidate/update.patch"
+      - uses: actions/upload-artifact@v7
+        if: steps.report.outputs.relevant == 'true'
+        with:
+          name: validated-update
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 1
+
+  pull-request:
+    needs: validate
+    if: needs.validate.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: validated-update
+          path: ${{ runner.temp }}/candidate
+      - name: Create or refresh the review branch and pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.validate.outputs.revision }}
+        run: bash scripts/publish-update.sh "$RUNNER_TEMP/candidate" "$REVISION"

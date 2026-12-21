@@ -57,6 +57,7 @@ initialize the pinned source once with `git submodule update --init -- upstream`
 
 ```bash
 bash scripts/test-update.sh    # isolated fixtures, no network
+bash scripts/test-automation.sh # temporary Git index and mocked publication
 scripts/update.sh --dry-run   # compare against the local submodule only
 ```
 
@@ -86,6 +87,32 @@ and `git diff`, then run `npm run build` before committing.
 - Only top-level Python scripts generate pages under `code/`. Files removed
   upstream are kept locally for manual review.
 - The legacy copy in `scripts/src/` is unused. Link fixes run during the build.
+
+### Automated EuroPi checks
+
+`Check EuroPi documentation` runs daily at 06:17 UTC and can be dispatched
+manually on `main`. It compares the Git trees for `software/contrib/` before
+installing dependencies. Changes elsewhere in EuroPi do not advance the pin.
+
+The read-only job selects one revision, runs tests and previews the changes.
+`bash scripts/update.sh --local` **writes** generated pages using that checkout
+without fetching. A second preview must be stable. The job builds the site,
+checks local HTML destinations with `node scripts/check-links.mjs`, and compares
+the staged paths with the preview. It rejects deletions, edits outside the
+allowed pages and images, and changes to custom Overview text or About.
+
+A separate job validates the patch again and owns the dedicated
+`automation/europi-upstream` branch. Keep manual commits off that branch.
+The job uses `GITHUB_TOKEN` to create or update one PR against `main`.
+In Settings → Actions → General, allow GitHub Actions to create pull requests.
+The workflow never approves or merges them. Review the diff and the upstream
+comparison before merging. The existing Pages workflow handles deployment.
+
+If only documentation sources were removed, the PR reports them and updates
+the pin without deleting site files. Broken README references stop generation.
+An unchanged rendered result without removals produces no PR. Inspect the
+Actions summary and logs for skipped updates or failures. If the branch has
+manual changes or main has advanced during validation, review and rerun.
 
 ---
 

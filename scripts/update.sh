@@ -4,12 +4,13 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 docs=src/content/docs
 source_dir=upstream/software/contrib
-dry_run=false
+mode=remote
 case "$#:${1-}" in
   0:) ;;
-  1:--dry-run) dry_run=true ;;
-  1:--help) echo "Usage: scripts/update.sh [--dry-run]"; exit 0 ;;
-  *) echo "Usage: scripts/update.sh [--dry-run]" >&2; exit 2 ;;
+  1:--dry-run) mode=preview ;;
+  1:--local) mode=local ;;
+  1:--help) echo "Usage: scripts/update.sh [--dry-run | --local]"; exit 0 ;;
+  *) echo "Usage: scripts/update.sh [--dry-run | --local]" >&2; exit 2 ;;
 esac
 
 for page in home about; do
@@ -19,9 +20,9 @@ for page in home about; do
   fi
 done
 
-if "$dry_run"; then
+if [[ $mode == preview ]]; then
   echo "Dry run using local upstream only. No fetch or changes to the site."
-else
+elif [[ $mode == remote ]]; then
   git submodule update --init --remote --merge -- upstream
 fi
 if [[ ! -d "$source_dir" ]]; then
@@ -43,7 +44,7 @@ rsync -r "${imports[@]}" --include='*/' --include='*.png' --include='*.jpg' \
   --include='*.jpeg' --include='*.svg' --exclude='*' "$source_dir/" "$stage/"
 
 node scripts/generate.mjs "$source_dir" "$stage" "$docs"
-if "$dry_run"; then
+if [[ $mode == preview ]]; then
   if [[ -f "$stage/home.md" ]]; then
     diff -u "$docs/home.md" "$stage/home.md" || [[ $? == 1 ]]
   fi
@@ -54,5 +55,5 @@ else
   if [[ -f "$stage/home.md" ]]; then
     mv "$stage/home.md" "$docs/home.md"
   fi
-  git status --short
+  if [[ $mode == remote ]]; then git status --short; fi
 fi

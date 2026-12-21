@@ -49,11 +49,14 @@ for (const name of scripts) {
 }
 
 const output = files(stage);
+const changed = [];
+const navigation = [];
 console.log(`${guides.length} guides, ${scripts.length} Python pages, ${output.length - guides.length - scripts.length} assets`);
 for (const path of output) {
-  if (!local.delete(path)) console.log('ADD', path);
-  else if (!readFileSync(join(stage, path)).equals(readFileSync(join(docs, path))))
-    console.log('UPDATE', path);
+  const exists = local.delete(path);
+  if (exists && readFileSync(join(stage, path)).equals(readFileSync(join(docs, path)))) continue;
+  changed.push(path);
+  console.log(exists ? 'UPDATE' : 'ADD', path);
 }
 for (const path of local) {
   if (!['home.md', 'about.md'].includes(path)) console.log('KEEP local only', path);
@@ -65,6 +68,7 @@ for (const [index, group] of proposed.entries()) {
   const before = new Map(current[index].items.map(item => [item.link, item.label]));
   console.log(`Sidebar: ${group.label} (${group.items.length})`);
   for (const { link, label } of group.items) {
+    if (before.get(link) !== label) navigation.push(link);
     if (!before.has(link)) console.log('ADD sidebar', label, link);
     else if (before.get(link) !== label) console.log('UPDATE sidebar', before.get(link), '->', label, link);
   }
@@ -75,6 +79,13 @@ const readme = readFileSync(join(source, 'README.md'), 'utf8');
 const result = overview(home, readme, output);
 console.log(`Overview: ${result.count} scripts. Custom content and About preserved.`);
 if (result.text !== home) {
+  changed.push('home.md');
   console.log('UPDATE home.md (script list only)');
   writeFileSync(join(stage, 'home.md'), result.text);
+}
+
+if (process.env.EUROPI_PREVIEW) {
+  writeFileSync(process.env.EUROPI_PREVIEW, JSON.stringify({
+    changed, navigation, scripts: result.count,
+  }));
 }
